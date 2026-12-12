@@ -43,4 +43,4 @@ Airfoil coordinates come from the **UIUC Airfoil Coordinates Database** (M. Seli
 
 ## Limitations
 
-This tool is for preliminary design and teaching. Highly cambered high-lift sections (e.g. S1223) are over-predicted in lift. Forces beyond stall are rough estimates, and the moving wake is a 2D illustration that does not feed back into the numbers. Confirm final designs with CFD or wind-tunnel data.
+This tool is for preliminary design and teaching. Highly cambered high-lift sections (e.g. S1223) are over-predicted in lift. Forces beyond stall are rough estimates, and the moving wake is a 2D illustration that does not feed back into the numbers. Shock-wave results (FLOW page only) are steady and 2D: drag reads about 11% low against the RAE 2822 wind-tunnel cases, and lift past shock stall is an upper limit. Confirm final designs with CFD or wind-tunnel data.
