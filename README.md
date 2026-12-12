@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.svg" alt="NOTUS logo" width="120"></p>
+
 # NOTUS Airfoil Lab
 
 A browser-based airfoil and small-aircraft design workbench. Everything is in one file, `index.html`: open it in any modern browser, with no install, server or build step.
