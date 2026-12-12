@@ -119,6 +119,9 @@ a{color:var(--lime)}
 .hbh{margin-top:16px;border-left:3px solid var(--lime)}
 .ft{color:var(--ink);font-size:15px}
 .fcard{scroll-margin-top:12px;transition:box-shadow .3s}.fcard.hl{border-color:var(--lime);box-shadow:0 0 0 2px rgba(185,204,230,.4)}
+.rebox{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.02)}.rein{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 12px;align-items:end}.rein label span{display:block;font-size:12.5px;color:var(--mut);margin-bottom:3px}.rein i{font-style:normal;opacity:.8}.rein .b{min-height:40px}
+.reeq{font:600 17px "Space Grotesk",sans-serif;margin-top:10px;color:var(--ink);overflow-wrap:anywhere}.reeq b{color:var(--lime)}
+#wiT td,#wiT th{text-align:right}#wiT td:first-child,#wiT th:first-child{text-align:left}#wiT tr[data-i]{cursor:pointer}#wiT tr[data-i]:hover{background:rgba(255,255,255,.05)}#wiT tr.on{background:rgba(185,204,230,.13)}#wiT button{all:unset;cursor:pointer;font-weight:600;color:var(--ink);min-height:30px;display:inline-flex;align-items:center}#wiT button:focus-visible{outline:2px solid var(--lime);border-radius:4px}
 .src{font-size:12px;color:var(--mut);margin:4px 0 0;font-style:italic}
 .syms{margin:10px 0 4px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:rgba(255,255,255,.02)}.syms summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--lime);min-height:30px;display:flex;align-items:center}
 .syms table,.gloss table{width:100%;border-collapse:collapse;font-size:13px}.syms td,.gloss td{padding:6px 6px;border-top:1px solid var(--line);vertical-align:top;text-align:left}
@@ -324,14 +327,30 @@ a.b{display:inline-flex;align-items:center;text-decoration:none;font:600 14px In
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:4px 20px;margin-top:8px">
    <label class="row afpick" style="grid-template-columns:auto minmax(0,1fr)"><span>Airfoil</span><select id="flPick" aria-label="Airfoil"></select></label>
    <label class="row" style="grid-template-columns:auto minmax(0,1fr) 52px"><span>Angle of attack</span><input type="range" id="fl_a" min="-8" max="22" step="0.5" value="4"><b id="fl_aV" class="num" style="color:var(--ink)">4°</b></label>
-   <label class="row" style="grid-template-columns:1fr 130px"><span>Reynolds number</span><input id="fl_re" type="number" value="250000" step="10000"></label>
    <label class="row" style="grid-template-columns:1fr 170px"><span>Air turbulence</span><select id="fl_tu"><option value="0.0007">Calm · 0.07%</option><option value="0.002">Light · 0.2%</option><option value="0.005">Moderate · 0.5%</option><option value="0.01">Strong · 1%</option></select></label>
    <div class="row" style="grid-template-columns:1fr auto"><span>Stall</span><button class="b" id="flStall">Show the stall</button></div>
    <div class="row" style="grid-template-columns:1fr auto"><span>Animation</span><span class="seg" id="segPlay"><button data-v="1">Play</button><button data-v="0">Pause</button></span></div>
   </div>
+  <div class="rebox">
+   <div class="rein">
+    <label><span>Airspeed V <i>m/s</i></span><input id="fl_V" type="number" value="15" min="0.1" step="1"></label>
+    <label><span>Chord c <i>m</i></span><input id="fl_c" type="number" value="0.2" min="0.005" step="0.05"></label>
+    <label><span>Altitude <i>m</i></span><input id="fl_h" type="number" value="0" min="0" max="47000" step="500"></label>
+    <label><span>Viscosity ν <i>m²/s</i></span><input id="fl_nu" type="number" step="any"></label>
+    <label><span>Reynolds number</span><input id="fl_re" type="number" step="10000"></label>
+    <button class="b" id="flPlane">Use my plane</button>
+   </div>
+   <div class="reeq" id="flEq"></div><p class="note" id="flAir" style="margin:2px 0 0"></p><p class="warn" id="flWarn" style="color:var(--amber,#f5b94a)"></p>
+  </div>
   <canvas id="cvFlow" style="margin-top:8px" aria-label="Animated flow around the airfoil: streamlines, skin friction and pressure distribution"></canvas>
   <div class="tiles" id="flTiles" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:12px"></div>
   <p class="note">Drag sideways on the picture to change α, or press Show the stall. Hover (or touch) the surface to read Cp, V/V∞ and Cf. The airfoil is the one on the Airfoil page; pick another in the Database. Arrow and envelope sizes are scaled for visibility; the numbers are the solver's. The moving wake is a live 2D simulation meant to show what happens; it does not feed back into the numbers. Outside-air gusts are drawn 3 times stronger than they are.</p>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><h2 style="margin:0">WHAT IF I CHANGE…</h2><span class="seg" id="segWi"><button data-v="c" class="on">Chord</button><button data-v="V">Airspeed</button><button data-v="h">Altitude</button></span></div>
+  <p class="note" id="wiN" style="margin:6px 0"></p>
+  <div class="scroll" style="max-height:none"><table><tbody id="wiT"></tbody></table></div>
+  <p class="note" id="wiS"></p>
  </div>
  <div class="ex" style="margin-top:12px">
   <div class="card"><h3 style="color:var(--ink)">1 · Streamlines</h3><p>Smoke lines released ahead of the airfoil. In steady flow they are the streamlines. Where they bunch together over the top the flow is faster, and by Bernoulli the pressure there is lower. The dots are released at equal time steps, so their spacing shows the local speed.</p></div>
@@ -340,6 +359,11 @@ a.b{display:inline-flex;align-items:center;text-decoration:none;font:600 14px In
   <div class="card"><h3 style="color:var(--ink)">4 · Stall</h3><p>Near the surface the air is slow, and over the rear of the wing it must push against rising pressure. At a high angle it runs out of energy, stops and lifts off: separation. The separation point moves forward as α grows. Past the angle of highest lift the airfoil is stalled: lift drops, drag jumps and the wake beats up and down. Amber swirls come off the separated top, blue ones spin the other way off the trailing edge.</p></div>
   <div class="card"><h3 style="color:var(--ink)">5 · Turbulence</h3><p>The fine dots along the surface are the boundary layer, drawn at its real thickness: blue and smooth while laminar, amber and shaking once turbulent. Raise Air turbulence and the change happens earlier, because disturbed air needs less growth to become turbulent (lower Ncrit). A turbulent layer rubs harder, but it holds on to the surface better.</p></div>
   <div class="card"><h3 style="color:var(--ink)">6 · How the wake is simulated</h3><p>A discrete-vortex method. At every step the airfoil panels are re-solved so no air passes through the surface, and new vortices are released from the separation point and the trailing edge, then carried by the flow. The separation and transition points come from the NOTUS solver. Checks on a NACA 0012: attached lift matches the panel solver within 1%, and the stalled wake beats at a Strouhal number of 0.20 to 0.24, close to the 0.2 usually measured behind bluff bodies. It is 2D and leaves out the smallest eddies; use CFD for stalled forces.</p></div>
+ </div>
+ <div class="card" style="margin-top:12px"><h2>THE REYNOLDS NUMBER</h2>
+  <div class="eq" style="font-size:18px">Re = V · c / ν</div>
+  <ul class="note" style="line-height:1.8;font-size:14px"><li><b style="color:var(--ink)">V</b> is airspeed in m/s.</li><li><b style="color:var(--ink)">c</b> is the wing chord (front-to-back length) in m.</li><li><b style="color:var(--ink)">ν</b> is the air's kinematic viscosity, about 0.0000146 m²/s at sea level. It grows as the air gets thinner: about 0.000161 m²/s at 20 km, 11 times more.</li></ul>
+  <p class="note">The airfoil in the database is only a shape, with its chord scaled to 1. V, c and ν give it a real size, speed and air. Only their combination matters at low speed: halving the chord and doubling the speed gives the same Re, so the same flow. Close to the speed of sound the Mach number matters as well.</p></div>
  </div>
 </section>
 
@@ -725,7 +749,9 @@ $('dbGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   else if(b.dataset.a){setAirfoil(fromDb(b.dataset.a,Mpts()));location.hash='airfoil'}}catch(er){toast(er.message)}});
 
 /* ---------- ISA ---------- */
-function isa(h){const T=288.15-0.0065*Math.min(h,11000),p=101325*(T/288.15)**5.2559,rho=p/(287.05*T),mu=1.458e-6*T**1.5/(T+110.4);return{T,p,rho,mu,a:Math.sqrt(1.4*287.05*T),nu:mu/rho}}
+// ICAO standard atmosphere: troposphere, isothermal layer (11-20 km), then two warming layers of the stratosphere (to 47 km)
+function isa(h){h=Math.min(h,47000);const G=0.0341632;let T,p;if(h<=11000){T=288.15-0.0065*h;p=101325*(T/288.15)**5.2559}else if(h<=20000){T=216.65;p=22632*Math.exp(-G*(h-11000)/T)}else if(h<=32000){T=216.65+0.001*(h-20000);p=5474.9*(T/216.65)**(-G/0.001)}else{T=228.65+0.0028*(h-32000);p=868.02*(T/228.65)**(-G/0.0028)}
+ const rho=p/(287.05*T),mu=1.458e-6*T**1.5/(T+110.4);return{T,p,rho,mu,a:Math.sqrt(1.4*287.05*T),nu:mu/rho}}
 
 /* ---------- VLM (horseshoe vortices on the camber surface, Trefftz-plane induced drag) ---------- */
 function secOf(sf,y){const e=Math.abs(y)/(sf.b/2),c=sf.cr+(sf.ct-sf.cr)*e;return{c,xle:sf.x+Math.abs(y)*Math.tan(sf.sw*D2R),zle:sf.z+Math.abs(y)*Math.tan(sf.dh*D2R),tw:(sf.inc+sf.tw*e)*D2R}}
@@ -1089,7 +1115,19 @@ function wkAdvance(now){const d=Math.min((now-WS.last)/1000,0.1);WS.last=now;WS.
  if(!WS.lite&&WS.k>60&&WS.ms>16)WS.lite=true}
 const PUFF={};function puff(am){const k=am?'a':'b';if(PUFF[k])return PUFF[k];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32),col=am?'245,185,74':'124,199,232';g.addColorStop(0,`rgba(${col},.55)`);g.addColorStop(0.4,`rgba(${col},.25)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(0,0,64,64);return PUFF[k]=c}
 // angle of highest |lift| on one side (cached): beyond it the section is stalled. full = angle where most of the surface has separated
-const STC=new Map();function stallOf(af,Re,nc,side){const k=[af.id||af.name,af.t,af.c,Re,nc.toFixed(1),side].join('|');if(STC.has(k))return STC.get(k);const R=[],fe=[];for(let a=3;a<=22;a++){const q=analyze(af,a*side,{Re,M:0,nc,xu:1,xl:1});R.push({a,cl:q.cl*side,clA:q.clA*side,fe:q.fe})}fwdSep(R);let b=-9,ab=0,full=0;for(const q of R){fe[q.a]=q.fe;if(!full&&q.cl>b+0.005){b=q.cl;ab=q.a}if(!full&&q.fe<0.25)full=q.a}const o={a:ab,cl:b,full:full||22,fe};STC.set(k,o);return o}
+const STC=new Map();function stallOf(af,Re,nc,side,M){M=Math.round((M||0)*100)/100;const k=[af.id||af.name,af.t,af.c,Re,nc.toFixed(1),side,M].join('|');if(STC.has(k))return STC.get(k);const R=[],fe=[];for(let a=3;a<=22;a++){const q=analyze(af,a*side,{Re,M,nc,xu:1,xl:1});R.push({a,cl:q.cl*side,clA:q.clA*side,fe:q.fe})}fwdSep(R);let b=-9,ab=0,full=0;for(const q of R){fe[q.a]=q.fe;if(!full&&q.cl>b+0.005){b=q.cl;ab=q.a}if(!full&&q.fe<0.25)full=q.a}const o={a:ab,cl:b,full:full||22,fe};STC.set(k,o);return o}
+// flight condition of the Flow page: airspeed, chord and air give Re and Mach
+const FC={nu:null},REMIN=4e4; // below Re 40,000 the laminar layer never reattaches in this model and the drag is not usable
+const plain=v=>v>0?v.toFixed(Math.max(0,Math.min(3-Math.floor(Math.log10(v)),10))).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,''):'0';
+function flCond(o){const g=(id,d,lo,hi)=>{const v=parseFloat($(id).value);return Math.min(Math.max(isFinite(v)?v:d,lo),hi)},V=o&&o.V||g('fl_V',15,0.05,1000),c=o&&o.c||g('fl_c',0.2,0.001,50),hh=o&&o.h!=null?o.h:g('fl_h',0,0,47000),at=isa(hh),nu=FC.nu&&!(o&&o.h!=null)?FC.nu:at.nu,tu=parseFloat($('fl_tu').value)||0.0007;
+ return{V,c,h:hh,at,nu,Re:V*c/nu,M:V/at.a,nc:Math.max(Math.min(-8.43-2.4*Math.log(tu),9),1),tu}}
+// one solver run with the stall rules; null when Re is below the solver's range
+function flSolve(af,a,q){if(!(q.Re>=REMIN))return null;const Re=Math.min(q.Re,1e8),M=Math.min(q.M,0.6),opt={Re,M,nc:q.nc,xu:1,xl:1},r=analyze(af,a,opt);
+ if(Math.abs(a)>=8){const T=stallOf(af,Re,q.nc,a>0?1:-1,M).fe;let m=r.fe;for(let k=8;k<=Math.abs(a);k++)m=Math.min(m,T[k]);if(m<r.fe){r.fe=m;r.cl=r.clA*kirch(m)}}
+ r.side=(r.sepU??1)<=(r.sepL??1)?1:-1;r.sepd=r.fe<0.97;r.past=r.sepd&&(r.fe<0.35||Math.abs(a)>stallOf(af,Re,q.nc,r.side,M).a);
+ const b=1+0.2*M*M;r.sonic=M>0.05&&Math.min(...r.cp)<2/(1.4*M*M)*((b/1.2)**3.5-1);return r}
+function flWarn(q,r){const w=[];if(q.Re<REMIN)w.push('Re is below 40,000, too low for this solver. The picture and the numbers are for Re 40,000 instead. Try a longer chord or a higher speed.');else if(q.Re<1e5)w.push('Below Re 100,000 the results are rough, above all near stall.');else if(q.Re>3e6)w.push('Checked against reference data only up to Re 1,000,000. Treat this as an estimate.');
+ if(q.M>=0.6)w.push('Mach '+q.M.toFixed(2)+' is beyond what this solver can do. The picture uses Mach 0.6.');else if(r&&r.sonic)w.push('At Mach '+q.M.toFixed(2)+' the air over the airfoil passes the speed of sound. Shock waves are not modelled, so do not use these numbers.');else if(q.M>0.3)w.push('Mach '+q.M.toFixed(2)+': a compressibility correction is applied.');return w.join(' ')}
 /* streamline panel */
 function flowStream(g,P,sc,R,t){const c=Math.cos(WS.al),s=Math.sin(WS.al),e=FL.play?WS.acc:0,Q=p=>{const x=p.x+p.u*e,y=p.y+p.v*e;return P(c*x+s*y,-s*x+c*y)},B=(x,y)=>P(c*x+s*y,-s*x+c*y),r=R.r;
  // shed vortices: amber = torn off the separated surface, blue = opposite spin from the other side
@@ -1110,9 +1148,12 @@ function flowStream(g,P,sc,R,t){const c=Math.cos(WS.al),s=Math.sin(WS.al),e=FL.p
 function flowMarks(g,B,R,W,y0){const r=R.r,af=R.af,put=(x,sd,txt,col)=>{const y=chainY(sd>0?af.U:af.L,x),a=B(x,y),b=B(x,y+sd*0.1);g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.fillStyle=col;g.beginPath();g.arc(a[0],a[1],3,0,7);g.fill();g.font='600 11px Inter,sans-serif';g.textAlign='center';const w=g.measureText(txt).width+10;g.fillStyle='rgba(13,14,16,.8)';g.fillRect(b[0]-w/2,b[1]-(sd>0?14:2),w,16);g.fillStyle=col;g.fillText(txt,b[0],b[1]-(sd>0?2:-10))};
  const sep=WS.xs<0.97,xt=WS.side>0||!sep?r.xtrU:r.xtrL,sd=sep?WS.side:1;if(xt<0.97&&!(sep&&Math.abs(WS.xs-xt)<(W<560?0.5:0.3)))put(Math.max(xt,0.005),sd,'turbulent from here',C.c3);if(sep)put(Math.max(WS.xs,0.005),sd,'separates here',C.amber);
  const t=R.st;g.font='700 12px Inter,sans-serif';const w=g.measureText(t[0]).width+20;g.fillStyle=t[1];g.beginPath();g.roundRect?g.roundRect(W-w-14,y0+50,w,24,12):g.rect(W-w-14,y0+50,w,24);g.fill();g.fillStyle='#111';g.textAlign='center';g.fillText(t[0],W-w/2-14,y0+66);g.textAlign='left'}
-function flowCompute(){const af=S.aAf;if(!af)return;const a=parseFloat($('fl_a').value)||0,Re=Math.max(parseFloat($('fl_re').value)||250000,1e4);
+function flowCompute(){const af=S.aAf;if(!af)return;const a=parseFloat($('fl_a').value)||0,q=flCond(),Re=Math.min(Math.max(q.Re,REMIN),1e8),nc=q.nc,tu=q.tu;
  $('fl_aV').textContent=a+'°';FL.af=af;
- const tu=parseFloat($('fl_tu').value)||0.0007,nc=Math.max(Math.min(-8.43-2.4*Math.log(tu),9),1),opt={Re,M:0,nc,xu:1,xl:1},r=analyze(af,a,opt);if(Math.abs(a)>=8){const T=stallOf(af,Re,nc,a>0?1:-1).fe;let m=r.fe;for(let k=8;k<=Math.abs(a);k++)m=Math.min(m,T[k]);if(m<r.fe){r.fe=m;r.cl=r.clA*kirch(m)}}const al=a*D2R,c=Math.cos(al),s=Math.sin(al);
+ const r=flSolve(af,a,{...q,Re});if(document.activeElement!==$('fl_nu'))$('fl_nu').value=plain(q.nu);if(document.activeElement!==$('fl_re'))$('fl_re').value=Math.round(q.Re);
+ $('flEq').innerHTML='Re = V · c / ν = '+plain(q.V)+' × '+plain(q.c)+' / '+plain(q.nu)+' = <b>'+Math.round(q.Re).toLocaleString('en-US')+'</b>';
+ $('flAir').textContent='Air at '+Math.round(q.h).toLocaleString('en-US')+' m: '+(q.at.T-273.15).toFixed(1)+' °C, density '+q.at.rho.toPrecision(3)+' kg/m³, speed of sound '+q.at.a.toFixed(0)+' m/s'+(FC.nu?' · viscosity set by hand (change the altitude to reset it)':'')+' · Mach '+q.M.toFixed(3);$('flWarn').textContent=flWarn(q,r);wiQueue();
+ const al=a*D2R,c=Math.cos(al),s=Math.sin(al);
  const N=nodesOf(af),m=N.length-1,vx=[],vy=[],G=[],cr=[]; // draw the true geometry, not the solver's viscous-displaced shape
  // each panel's linear vortex sheet, lumped into a desingularised point vortex (field view only)
  for(let j=0;j<m;j++){const L=Math.hypot(N[j+1][0]-N[j][0],N[j+1][1]-N[j][1]);vx.push((N[j][0]+N[j+1][0])/2);vy.push((N[j][1]+N[j+1][1])/2);G.push(Math.PI*(r.g[j]+r.g[j+1])*L);cr.push((0.6*L)**2)}
@@ -1127,7 +1168,7 @@ function flowCompute(){const af=S.aAf;if(!af)return;const a=parseFloat($('fl_a')
  for(let j=0;j<m;j++){const a0=N[j],b0=N[j+1],dx=b0[0]-a0[0],dy=b0[1]-a0[1],l=Math.hypot(dx,dy)||1;const cf=r.ds&&r.ds.cf?Math.max(r.ds.cf[j],0):0;cfm=Math.max(cfm,cf);
   pans.push({x:(a0[0]+b0[0])/2,y:(a0[1]+b0[1])/2,nx:-dy/l,ny:dx/l,tx:dx/l,ty:dy/l,cp:r.cp[j],cf,up:j>=h})}
  {const v=pans.map(p=>p.cf).sort((a,b)=>a-b);cfm=Math.max(v[Math.floor(v.length*0.95)]||1e-9,1e-9);pans.forEach(p=>{p.cf=Math.min(p.cf,cfm)})} // scale to the 95th percentile so the stagnation spike does not flatten the rest
- const side=(r.sepU??1)<=(r.sepL??1)?1:-1,sep=r.fe<0.97,past=sep&&(r.fe<0.35||Math.abs(a)>stallOf(af,Re,nc,side).a);
+ const side=r.side,sep=r.sepd,past=r.past;
  const st=past?['STALLED',C.red]:sep?['SEPARATION STARTING',C.amber]:['ATTACHED',C.lime];
  FL.res={r,a,al,c,s,pans,cfm,N,Re,af,st,past,cdp:Math.max(r.cd-r.cdf,0)};FL.born=performance.now();
  WS.alT=al;WS.tu=tu;WS.sideT=side;WS.xsT=sep?Math.max(r.fe,0.015):1;if(fresh){wkStart(af,lines);if(!FL.play){WS.xs=WS.xsT}}if(!FL.play)wkSettle();
@@ -1178,8 +1219,26 @@ seg('segFlow',v=>{FL.mode=v;flowKick()});
 seg('segPlay',v=>{FL.play=v==='1';WS.last=performance.now();flowKick()});
 $('segPlay').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===FL.play));
 {let ft;$('fl_a').addEventListener('input',()=>{$('fl_aV').textContent=$('fl_a').value+'°';clearTimeout(ft);ft=setTimeout(flowCompute,60)})}
-$('fl_re').addEventListener('change',flowCompute);$('fl_tu').addEventListener('change',flowCompute);
-$('flStall').addEventListener('click',()=>{const af=S.aAf;if(!af)return;const Re=Math.max(parseFloat($('fl_re').value)||250000,1e4),nc=Math.max(Math.min(-8.43-2.4*Math.log(parseFloat($('fl_tu').value)),9),1);const st=stallOf(af,Re,nc,1);
+['fl_V','fl_c'].forEach(i=>$(i).addEventListener('change',flowCompute));
+$('fl_h').addEventListener('change',()=>{FC.nu=null;flowCompute()});
+$('fl_nu').addEventListener('change',()=>{const v=parseFloat($('fl_nu').value);FC.nu=v>1e-7&&v<1?v:null;$('fl_nu').blur();flowCompute()});
+$('fl_re').addEventListener('change',()=>{const q=flCond(),R=parseFloat($('fl_re').value);if(R>0){$('fl_V').value=plain(Math.min(Math.max(R*q.nu/q.c,0.05),1000));toast('Airspeed set to '+$('fl_V').value+' m/s to reach that Re')}$('fl_re').blur();flowCompute()});
+$('flPlane').addEventListener('click',()=>{const p=S.plane;if(!p){toast('Open the PLANE page once first');return}FC.nu=null;$('fl_V').value=plain(p.pl.V);$('fl_c').value=plain(p.pl.mac);$('fl_h').value=p.pl.alt;flowCompute();toast('Airspeed, average chord and altitude taken from your plane')});
+/* what-if table: same airfoil, same angle, one input changed */
+const WI={k:'c',job:0,t:0,rows:[]},WIV={c:[0.05,0.1,0.2,0.5,1,2],V:[5,10,15,25,50,100],h:[0,5000,11000,20000,30000]};
+function wiQueue(){clearTimeout(WI.t);WI.t=setTimeout(wiRun,250)}
+async function wiRun(){const job=++WI.job,af=S.aAf,k=WI.k,q0=flCond(),a=parseFloat($('fl_a').value)||0,cur=q0[k],vs=WIV[k].slice();if(!af)return;const near=vs.findIndex(v=>Math.abs(v-cur)<=1e-6+Math.abs(cur)*0.002);if(near<0){vs.push(cur);vs.sort((x,y)=>x-y)}else vs[near]=cur;
+ const ft=(v,d)=>v.toLocaleString('en-US',{maximumFractionDigits:d??0}),air=FC.nu&&k!=='h'?'ν '+plain(q0.nu)+' m²/s':ft(q0.h)+' m altitude';
+ $('wiN').textContent=af.name+' at '+a+'°, '+(k==='c'?ft(q0.V,2)+' m/s, '+air+'. Only the chord changes.':k==='V'?ft(q0.c,3)+' m chord, '+air+'. Only the airspeed changes.':ft(q0.V,2)+' m/s, '+ft(q0.c,3)+' m chord. Only the altitude changes.')+' Press a row to see its flow.';
+ const rows=[];for(const v of vs){const q=flCond({[k]:v});rows.push({v,q,r:flSolve(af,a,q)});await new Promise(r=>setTimeout(r,0));if(job!==WI.job)return}WI.rows=rows;
+ const hd=['c','V','h'].includes(k)?{c:'Chord',V:'Airspeed',h:'Altitude'}[k]:'',u=k==='V'?' m/s':' m';
+ $('wiT').innerHTML='<tr><th>'+hd+'</th>'+(k==='h'?'<th>ν (m²/s)</th>':'')+'<th>Re</th><th>Lift Cl</th><th>Drag Cd</th><th>L/D</th><th>Turbulent from</th><th>Flow</th>'+(k==='h'?'<th>Speed for same lift</th>':'')+'</tr>'+rows.map((o,i)=>{const r=o.r,bad=!r||o.q.M>=0.6||r.sonic,on=o.v===cur;
+  return`<tr data-i="${i}"${on?' class="on"':''}><td><button>${ft(o.v,3)}${u}${on?' · now':''}</button></td>${k==='h'?`<td>${plain(o.q.nu)}</td>`:''}<td>${ft(o.q.Re)}</td>`+(bad?`<td colspan="5" style="text-align:left;color:var(--mut)">${!r?'Re too low for this solver':'Mach '+o.q.M.toFixed(2)+': too fast for this solver'}</td>`:`<td>${r.cl.toFixed(3)}</td><td>${r.past?'~ '+r.cd.toFixed(2):r.cd.toFixed(4)}</td><td>${r.past?'–':(r.cl/r.cd).toFixed(0)}</td><td>${r.xtrU>0.98?'not turbulent':(r.xtrU*100).toFixed(0)+'% chord'}</td><td>${r.past?'Stalled':r.sepd?'Separating at '+(Math.max(r.fe,0.02)*100).toFixed(0)+'%':'Attached'}${o.q.Re<1e5?' · rough':''}</td>`)+(k==='h'?`<td>${ft(q0.V*Math.sqrt(q0.at.rho/o.q.at.rho),1)} m/s</td>`:'')+'</tr>'}).join('');
+ const g=rows.filter(o=>o.r&&o.q.M<0.6&&!o.r.sonic&&!o.r.past),x=g[0],y=g[g.length-1];$('wiS').textContent=(x&&y&&x!==y?`From ${ft(x.v,3)}${u} to ${ft(y.v,3)}${u}, Re goes from ${ft(x.q.Re)} to ${ft(y.q.Re)} and drag Cd from ${x.r.cd.toFixed(4)} to ${y.r.cd.toFixed(4)}. `:'')+(k==='h'?'High up the air is thin, so at the same speed the wing also carries less. The last column is the speed that gives the same lift as now at the same Cl. Flying faster raises Re again.':'“Turbulent from” is on the top surface. “Rough” marks Re below 100,000, where the solver is less reliable.')}
+$('wiT').addEventListener('click',e=>{const t=e.target.closest('tr[data-i]');if(!t)return;const o=WI.rows[+t.dataset.i];if(!o)return;if(WI.k==='h')FC.nu=null;$('fl_'+WI.k).value=plain(o.v);flowCompute();$('cvFlow').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+seg('segWi',v=>{WI.k=v;wiRun()});
+$('fl_tu').addEventListener('change',flowCompute);
+$('flStall').addEventListener('click',()=>{const af=S.aAf;if(!af)return;const q=flCond(),st=stallOf(af,Math.min(Math.max(q.Re,REMIN),1e8),q.nc,1,Math.min(q.M,0.6));
  $('fl_a').value=Math.min(Math.max(st.full,st.a+2),22);flowCompute();toast('Highest lift at about '+st.a+'°. Now at '+$('fl_a').value+'°, past the stall')});
 function flowEnter(){if(!FL.res||FL.af!==S.aAf)flowCompute();else flowKick()}
 
@@ -1212,7 +1271,7 @@ const SYM={
  V:["V, V∞","Airspeed: the speed of the aircraft through the air, i.e. the speed of the undisturbed air far ahead of it (the ∞ means 'free stream').","m/s","8–20 small UAV · 70–250 airliner"],
  c:["c","Chord: the straight-line length from leading edge to trailing edge of the wing section where you evaluate the formula (root, tip or MAC).","m","0.15–0.3 model · 2–6 airliner"],
  mu:["μ","Dynamic viscosity: how 'sticky' the air is, i.e. how strongly one layer of air drags on the next. It depends on temperature only (Sutherland's law).","kg/(m·s) = Pa·s","1.789·10⁻⁵ at 15 °C"],
- nu:["ν","Kinematic viscosity: dynamic viscosity divided by density, ν = μ/ρ. It is what actually sets the Reynolds number for a given speed and size.","m²/s","1.46·10⁻⁵ at sea level"],
+ nu:["ν","Kinematic viscosity: dynamic viscosity divided by density, ν = μ/ρ. It is what actually sets the Reynolds number for a given speed and size.","m²/s","1.46·10⁻⁵ at sea level · 1.6·10⁻⁴ at 20 km"],
  Re:["Re","Reynolds number: the ratio of inertia forces to viscous forces in the flow. Low Re means thick, laminar boundary layers and more drag per unit area; two flows with the same Re (and M) behave alike.","–","5·10⁴–5·10⁵ small UAV · 10⁷–10⁸ airliner"],
  M:["M","Mach number: airspeed divided by the speed of sound. Below about 0.3 the air can be treated as incompressible.","–","0.03–0.1 small UAV · 0.78–0.85 airliner cruise"],
  a:["a","Speed of sound in the air, a = √(γRT). It depends on temperature only.","m/s","340.3 at sea level (15 °C) · 295 at 11 km"],
@@ -1388,9 +1447,9 @@ function glossRender(){const q=($('glQ').value||'').trim().toLowerCase(),seen=ne
 
 const HB=[
 {g:'A · Atmosphere and flow conditions',why:'Every aerodynamic number depends on air density, viscosity and speed. Start here.',items:[
- {id:'isa',t:'Standard atmosphere (ISA)',eq:'T = 288.15 − 0.0065·h &nbsp; [K]<br>p = 101 325·(T / 288.15)<sup>5.2559</sup> &nbsp; [Pa]<br>ρ = p / (R·T), &nbsp; R = 287.05 J/(kg·K)<br>μ = 1.458·10⁻⁶·T<sup>1.5</sup> / (T + 110.4) &nbsp; (Sutherland)<br>ν = μ / ρ, &nbsp; a = √(γ·R·T), &nbsp; γ = 1.4',
+ {id:'isa',t:'Standard atmosphere (ISA)',eq:'0–11 km: &nbsp; T = 288.15 − 0.0065·h &nbsp; [K], &nbsp; p = 101 325·(T / 288.15)<sup>5.2559</sup> &nbsp; [Pa]<br>11–20 km: &nbsp; T = 216.65, &nbsp; p = 22 632·e<sup>−(h − 11 000)/6341.6</sup><br>20–32 km: &nbsp; T = 216.65 + 0.001·(h − 20 000), &nbsp; p = 5474.9·(T / 216.65)<sup>−34.163</sup><br>32–47 km: &nbsp; T = 228.65 + 0.0028·(h − 32 000), &nbsp; p = 868.02·(T / 228.65)<sup>−12.201</sup><br>ρ = p / (R·T), &nbsp; R = 287.05 J/(kg·K)<br>μ = 1.458·10⁻⁶·T<sup>1.5</sup> / (T + 110.4) &nbsp; (Sutherland)<br>ν = μ / ρ, &nbsp; a = √(γ·R·T), &nbsp; γ = 1.4',
   inp:[['h','Altitude h','m',DF.h]],out:v=>{const a=isa(v.h);return{rows:[['Temperature T',fN(a.T,2)+' K = '+fN(a.T-273.15,1)+' °C'],['Pressure p',fR(a.p)+' Pa'],['Density ρ',fN(a.rho,4)+' kg/m³'],['Dynamic viscosity μ',fE(a.mu)+' Pa·s'],['Kinematic viscosity ν',fE(a.nu)+' m²/s'],['Speed of sound a',fN(a.a,1)+' m/s']]}},
-  note:'Valid in the troposphere (0–11 000 m). Hot days lower the density: use the real temperature for take-off checks.',src:'ICAO Doc 7488 Standard Atmosphere; Sutherland viscosity law; Anderson, <i>Introduction to Flight</i>, ch. 3.'},
+  note:'Covers the troposphere and the stratosphere (0–47 000 m). Hot days lower the density: use the real temperature for take-off checks.',src:'ICAO Doc 7488 Standard Atmosphere; Sutherland viscosity law; Anderson, <i>Introduction to Flight</i>, ch. 3.'},
  {id:'re',t:'Reynolds number, Mach number, dynamic pressure',eq:'Re = ρ·V·c / μ = V·c / ν<br>M = V / a<br>q = ½·ρ·V²',inp:[['V','Airspeed V','m/s',DF.V],['c','Reference chord c','m',DF.mac],['h','Altitude h','m',DF.h]],
   out:v=>{const a=isa(v.h),Re=v.V*v.c/a.nu,M=v.V/a.a;return{rows:[['Reynolds number Re',fR(Re)],['Mach number M',fN(M,3)],['Dynamic pressure q',fN(0.5*a.rho*v.V**2,1)+' Pa']],cmp:[['Re at the MAC',Re,GV(()=>S.plane.Rew(v.c),null),0]],
    msg:M>0.3?'M > 0.3: compressibility matters. Use Mach in the airfoil analysis and a compressible CFD solver.':Re<2e5?'Re < 200 000: laminar separation bubbles are likely. Choose low-Reynolds airfoils.':''}},
@@ -1599,7 +1658,7 @@ const EXPL={
 const PREF={guide:[['A','Ch. 1','the basic variables, coefficients and similarity parameters used everywhere'],['KP','Ch. 9','how a numerical (panel) solution is set up']],
  formulas:[['A','§1.4–1.8','flow variables, forces, coefficients, Re and M'],['A','Ch. 4–5','airfoils and finite wings'],['KP','Ch. 5, 8','thin-airfoil and lifting-line theory']],
  airfoil:[['A','§4.10','vortex panel method'],['KP','§10.3.3, §11.4.2','linear-strength vortex elements and panel method (what NOTUS solves)'],['KP','§14.5–14.8','integral boundary layer and viscous–inviscid interaction'],['A','§4.12','airfoil drag']],
- flow:[['A','§2.11','pathlines and streamlines'],['A','§3.5','pressure coefficient'],['A','§17.2','boundary-layer thicknesses and wall shear'],['A','§4.12.4','flow separation'],['A','§4.13','the real flow over an airfoil'],['KP','§13.10','time-stepping an airfoil with shed vortices'],['KP','§15.4.2','modelling separated flow']],
+ flow:[['A','§1.7–1.8, Eq. (1.35)','Reynolds number and flow similarity'],['A','App. D','standard atmosphere tables'],['A','§2.11','pathlines and streamlines'],['A','§3.5','pressure coefficient'],['A','§17.2','boundary-layer thicknesses and wall shear'],['A','§4.12.4','flow separation'],['A','§4.13','the real flow over an airfoil'],['KP','§13.10','time-stepping an airfoil with shed vortices'],['KP','§15.4.2','modelling separated flow']],
  database:[['A','§4.2–4.3','airfoil nomenclature and characteristics'],['A','§4.11','modern low-speed airfoils']],
  plane:[['A','§5.5','vortex-lattice method'],['KP','§12.1','horseshoe elements, the NOTUS wing solver'],['KP','§8.4','far-field (Trefftz) induced drag'],['A','§6.7','airplane lift and drag']],
  export:[['A','§13.1','philosophy of CFD'],['A','§19.3','turbulence modelling'],['A','Ch. 20','Navier–Stokes solutions and skin-friction accuracy']],
