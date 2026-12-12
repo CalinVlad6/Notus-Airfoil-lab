@@ -10,12 +10,12 @@ A browser-based airfoil and small-aircraft design workbench. Everything is in on
 |---|---|
 | **GUIDE** | 21-step design walkthrough from mission to CFD. Each step has symbol explanations and textbook pointers. |
 | **AIRFOIL** | Viscous panel solver (linear-vortex panels + integral boundary layer with eᴺ transition) giving polars: Cl, Cd, Cm, Cl max, transition points |
-| **FLOW** | Live flow picture with separation, stall and turbulence (discrete-vortex wake), skin friction and pressure distributions. Set airspeed, chord and altitude (to 47 km) and compare what each one changes |
+| **FLOW** | Live flow picture with separation, stall and turbulence (discrete-vortex wake), skin friction and pressure distributions. Set airspeed, chord and altitude (to 47 km) and compare what each one changes. Shock waves and wave drag up to Mach 1.2 (Euler solver coupled to the boundary layer) |
 | **DATABASE** | 119 categorised airfoils with coefficient tables computed by the NOTUS solver (not wind-tunnel data), filters and pickers |
 | **PLANE** | Vortex-lattice wing + tail, span loading, stall, stability, trim, performance; winglets, sharklets and raked tips; save/load your own aircraft |
 | **EXPORT** | STL geometry and a CFD setup sheet (mesh y⁺, turbulence inlet values) |
 | **FORMULAS** | 26 live hand-calculation cards, compared with the solver. Every symbol is explained, and a searchable *Symbols & units* glossary is included. |
-| **VALIDATION** | Solver results against reference polars, with known limits |
+| **VALIDATION** | Solver results against reference polars, and a shock-wave check against published codes and wind-tunnel data |
 
 ## Run it
 
