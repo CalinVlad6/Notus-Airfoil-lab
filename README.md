@@ -13,7 +13,7 @@ A browser-based airfoil and small-aircraft design workbench. Everything is in on
 | **FLOW** | Live flow picture with separation, stall and turbulence (discrete-vortex wake), skin friction and pressure distributions. Set airspeed, chord and altitude (to 47 km) and compare what each one changes. Shock waves and wave drag up to Mach 1.2 (Euler solver coupled to the boundary layer) |
 | **DATABASE** | 119 categorised airfoils with coefficient tables computed by the NOTUS solver (not wind-tunnel data), filters and pickers |
 | **PLANE** | Vortex-lattice wing + tail, span loading, stall, stability, trim, performance; winglets, sharklets and raked tips; save/load your own aircraft |
-| **EXPORT** | STL geometry and a CFD setup sheet (mesh y⁺, turbulence inlet values) |
+| **EXPORT** | STL geometry for CAD (full aircraft, mm) or CFD (half model, m) with the size shown before download, section points for SolidWorks and Fusion, AVL input, and a CFD setup sheet (mesh y⁺, turbulence inlet values) |
 | **FORMULAS** | 26 live hand-calculation cards, compared with the solver. Every symbol is explained, and a searchable *Symbols & units* glossary is included. |
 | **VALIDATION** | Solver results against reference polars, and a shock-wave check against published codes and wind-tunnel data |
 

@@ -106,6 +106,7 @@ th{color:var(--mut);font-weight:500}
 pre{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;max-height:440px;overflow:auto;color:#dde0e6}
 .ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .ex p{font-size:13px;color:var(--mut);margin:4px 0 0}
+.exg{grid-template-columns:minmax(0,300px) minmax(0,1fr)}@media(max-width:720px){.exg{grid-template-columns:minmax(0,1fr)}}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#eef0f3;color:#101113;font-weight:600;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:9}
 #toast.on{opacity:1}
 .bar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.bar i{display:block;height:100%;background:var(--lime)}
@@ -298,13 +299,16 @@ a.b{display:inline-flex;align-items:center;text-decoration:none;font:600 14px In
 
 <!-- ================= EXPORT ================= -->
 <section class="view" id="v-export">
- <div class="tri" style="grid-template-columns:minmax(0,300px) minmax(0,1fr)">
+ <div class="tri exg">
   <div class="card">
-   <h2>CFD CASE</h2>
+   <h2>EXPORT SETTINGS</h2>
    <label class="row" style="grid-template-columns:1fr 90px"><span>Angle of attack (°)</span><input id="e_a" type="number" value="4" step="0.5"></label>
-   <div class="row" style="grid-template-columns:1fr auto"><span>Model</span><span class="seg" id="segHalf"><button data-v="1" class="on">Half</button><button data-v="0">Full</button></span></div>
+   <div class="row" style="grid-template-columns:1fr auto"><span>Export for</span><span class="seg" id="segFor"><button data-v="cad" class="on">CAD</button><button data-v="cfd">CFD</button></span></div>
+   <p class="note" id="forNote" style="margin:2px 0 6px"></p>
+   <div class="row" style="grid-template-columns:1fr auto"><span>Model</span><span class="seg" id="segHalf"><button data-v="1">Half</button><button data-v="0" class="on">Full</button></span></div>
    <div class="row" style="grid-template-columns:1fr auto"><span>Tail in STL</span><span class="seg" id="segET"><button data-v="1" class="on">Yes</button><button data-v="0">No</button></span></div>
-   <div class="row" style="grid-template-columns:1fr auto"><span>STL units</span><span class="seg" id="segU"><button data-v="m" class="on">m</button><button data-v="mm">mm</button></span></div>
+   <div class="row" style="grid-template-columns:1fr auto"><span>Units</span><span class="seg" id="segU"><button data-v="mm" class="on">mm</button><button data-v="m">m</button></span></div>
+   <div class="reeq" id="exSize" style="font-size:13px;line-height:1.5;margin:8px 0" aria-live="polite"></div>
    <label class="row" style="grid-template-columns:1fr 90px"><span>Spanwise stations</span><input id="e_nst" type="number" value="30" min="4" max="120"></label>
    <label class="row" style="grid-template-columns:1fr 90px"><span>Turbulence intensity %</span><input id="e_I" type="number" value="0.5" step="0.1"></label>
    <div class="btns"><button class="b" id="bTrim">Use trim α</button></div>
@@ -433,7 +437,7 @@ const $=id=>document.getElementById(id);
 const D2R=Math.PI/180;
 const C={ink:'#f3f4f6',mut:'#9b9ea4',grid:'rgba(255,255,255,.07)',line:'rgba(255,255,255,.14)',lime:'#b9cce6',red:'#ef5350',c3:'#7cc7e8',amber:'#f5b94a'};
 const DB=window.AF_DB||[],CATS=window.AF_CATS||[],REF=window.AF_REF||[];
-const S={wingAf:null,tailAf:null,polar:null,popts:null,plane:null,cache:new Map(),view:{yaw:-32,pitch:26},cat:'all',half:true,etail:true,unit:'m',tailOn:true,val:null};
+const S={wingAf:null,tailAf:null,polar:null,popts:null,plane:null,cache:new Map(),view:{yaw:-32,pitch:26},cat:'all',half:false,etail:true,unit:'mm',stale:true,tailOn:true,val:null};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- toast / busy / save ---------- */
@@ -1045,11 +1049,12 @@ const pv=id=>{const n=$('ctl').querySelector(`[data-for="${id}"]`);return parseF
 function readPlane(){const w={name:'wing',x:0,z:0,b:pv('w_b'),cr:pv('w_cr'),ct:pv('w_ct'),sw:pv('w_sw'),dh:pv('w_dh'),inc:pv('w_in'),tw:pv('w_tw'),dev:S.devType!=='none'?readDev():null};
  const t=S.tailOn?{name:'tail',x:pv('t_x'),z:pv('t_z'),b:pv('t_b'),cr:pv('t_cr'),ct:pv('t_ct'),sw:pv('t_sw'),dh:0,inc:pv('t_in'),tw:0}:null;
  if(!(w.b>0&&w.cr>0&&w.ct>0))throw Error('Span and chords must be positive');if(t&&!(t.b>0&&t.cr>0&&t.ct>0))throw Error('Tail sizes must be positive');
+ for(const o of [w,t,w.dev])if(o)for(const k in o)if(typeof o[k]==='number'&&!isFinite(o[k]))throw Error('A plane setting is empty or not a number');
  const lam=w.ct/w.cr,Sw=w.b*(w.cr+w.ct)/2,mac=2/3*w.cr*(1+lam+lam*lam)/(1+lam),ymac=w.b/6*(1+2*lam)/(1+lam),xmac=ymac*Math.tan(w.sw*D2R);
  const St=t?t.b*(t.cr+t.ct)/2:0;
  return{w,t,Sw,St,mac,xmac,AR:w.b*w.b/Sw,V:pv('f_V'),alt:pv('f_alt'),mass:parseFloat($('f_m').value),cg:pv('f_cg'),cd0:pv('f_cd0')}}
-let pTimer,pRun=0;function schedulePlane(now){clearTimeout(pTimer);pTimer=setTimeout(runPlane,now?0:300);drawPlan()}
-async function runPlane(){let pl;try{pl=readPlane()}catch(e){toast(e.message);return}const id=++pRun;
+let pTimer,pRun=0;function schedulePlane(now){S.stale=true;S.gen=(S.gen||0)+1;clearTimeout(pTimer);pTimer=setTimeout(runPlane,now?0:300);drawPlan()}
+async function runPlane(){let pl;const gen=S.gen;try{pl=readPlane()}catch(e){toast(e.message);return}const id=++pRun;
  const at=isa(pl.alt),nc=9,Rew=c=>at.rho*pl.V*c/at.mu,Mach=pl.V/at.a;
  const surfs=[surfGeom(pl.w,S.wingAf,16,6)];if(pl.t)surfs.push(surfGeom(pl.t,S.tailAf,8,4));
  for(const s of surfs){s.re=[Rew(s.sf.cr),Rew(s.sf.ct)];s.pr=[await polarFor(s.af,s.re[0],{nc,M:0},s.sf.name+' root polar'),await polarFor(s.af,s.re[1],{nc,M:0},s.sf.name+' tip polar')];if(id!==pRun)return}
@@ -1065,7 +1070,7 @@ async function runPlane(){let pl;try{pl=readPlane()}catch(e){toast(e.message);re
  const ld=fly.length?fly.reduce((a,b)=>b.CL/b.CD>a.CL/a.CD?b:a):null,ms=fly.length?fly.reduce((a,b)=>b.sink<a.sink?b:a):null;
  const Vh=pl.t?pl.St*(pl.t.x+0.25*pl.t.cr-xref)/(pl.Sw*pl.mac):0;
  const dev=devCompare(pl,surfs,sys,rows,Rew);
- S.plane={pl,surfs,sys,rows,dev,xnp,sm,trim,CLmax,aStall,Vstall:CLmax?Math.sqrt(2*W/(at.rho*pl.Sw*CLmax)):null,ld,ms,fly,at,Rew,Mach,Vh,CLa:(r4.CL-r0.CL)/(4*D2R)};
+ S.stale=S.gen!==gen;S.plane={pl,surfs,sys,rows,dev,xnp,sm,trim,CLmax,aStall,Vstall:CLmax?Math.sqrt(2*W/(at.rho*pl.Sw*CLmax)):null,ld,ms,fly,at,Rew,Mach,Vh,CLa:(r4.CL-r0.CL)/(4*D2R)};
  if(+$('wSel').max!==rows.length-1){$('wSel').max=rows.length-1;$('wSel').value=rows.findIndex(r=>r.a===4)}
  if(trim)$('e_a').value=trim.a.toFixed(1);renderPlane();renderExport();if(location.hash==='#guide')guideRender()}
 function drawPlan(){let pl;try{pl=readPlane()}catch(e){return}const sv=$('plan'),wc=chainOf(pl.w).secs,yMax=Math.max(...wc.map(s=>s.le[1]));const xs=[0,...wc.map(s=>s.le[0]+s.c),pl.w.cr];if(pl.t)xs.push(pl.t.x+pl.t.cr,pl.t.x+pl.t.b/2*Math.tan(pl.t.sw*D2R)+pl.t.ct);
@@ -1125,37 +1130,47 @@ function draw3d(){const P=S.plane;const cv=$('cv3d');if(!P)return;const W0=cv.pa
  ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>drag=null))}
 
 /* ---------- STL & exports ---------- */
-function surfSolid(sf,af,ys,capLo,capHi){const M=af.U.length,loop=[],ch=chainOf(sf);for(let k=M-1;k>=0;k--)loop.push(af.U[k]);for(let k=1;k<M;k++)loop.push(af.L[k]);
+function surfSolid(sf,af0,ys,capLo,capHi){let af=af0;{const n=af0.U.length-1,u=af0.U[n],l=af0.L[n];if(Math.hypot(u[0]-l[0],u[1]-l[1])<1e-5)af={U:af0.U,L:[...af0.L.slice(0,n),u]}}const M=af.U.length,loop=[],ch=chainOf(sf);for(let k=M-1;k>=0;k--)loop.push(af.U[k]);for(let k=1;k<M;k++)loop.push(af.L[k]);
  const tr=(s,p)=>stPt(ch,s,p[0],p[1]);
  const R=ys.map(y=>loop.map(p=>tr(y,p))),T=[],n=loop.length,quad=(a,b,c,d)=>{T.push([a,b,c]);T.push([a,c,d])};
  for(let k=0;k<ys.length-1;k++){const A=R[k],B=R[k+1];for(let i=0;i<n;i++){const j=(i+1)%n;quad(A[i],B[i],B[j],A[j])}}
  const cap=(y,hi)=>{const U=af.U.map(p=>tr(y,p)),L=af.L.map(p=>tr(y,p));for(let k=0;k<M-1;k++)hi?quad(U[k],U[k+1],L[k+1],L[k]):quad(L[k],L[k+1],U[k+1],U[k])};
  if(capLo)cap(ys[0],false);if(capHi)cap(ys[ys.length-1],true);
- const area=t=>{const u=t[1].map((v,i)=>v-t[0][i]),w=t[2].map((v,i)=>v-t[0][i]);return Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0])};
- let out=T.filter(t=>area(t)>1e-14);const vol=out.reduce((s,t)=>s+(t[0][0]*(t[1][1]*t[2][2]-t[1][2]*t[2][1])-t[0][1]*(t[1][0]*t[2][2]-t[1][2]*t[2][0])+t[0][2]*(t[1][0]*t[2][1]-t[1][1]*t[2][0])),0);
+ const same=(a,b)=>a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2];
+ let out=T.filter(t=>!same(t[0],t[1])&&!same(t[1],t[2])&&!same(t[2],t[0]));const vol=out.reduce((s,t)=>s+(t[0][0]*(t[1][1]*t[2][2]-t[1][2]*t[2][1])-t[0][1]*(t[1][0]*t[2][2]-t[1][2]*t[2][0])+t[0][2]*(t[1][0]*t[2][1]-t[1][1]*t[2][0])),0);
  if(vol<0)out=out.map(t=>[t[0],t[2],t[1]]);return{tris:out}}
 function stations(b,n,half){const h=[];for(let k=0;k<=n;k++){const t=k/n;h.push(b/2*(t<0.7?t:0.7+(1-Math.cos((t-0.7)/0.3*Math.PI/2))*0.3))}return half?h:h.slice(1).reverse().map(v=>-v).concat(h)}
-function stlText(solids,scale){const L=[],fe=v=>(v*scale).toExponential(6);solids.forEach(([name,tris])=>{L.push('solid '+name);tris.forEach(t=>{const u=t[1].map((v,i)=>v-t[0][i]),w=t[2].map((v,i)=>v-t[0][i]);let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n)||1;n=n.map(v=>v/l);
- L.push(' facet normal '+n.map(v=>v.toExponential(4)).join(' '),'  outer loop',...t.map(p=>'   vertex '+p.map(fe).join(' ')),'  endloop',' endfacet')});L.push('endsolid '+name)});return L.join('\n')+'\n'}
-function needPlane(){if(!S.plane){toast('The plane is still being analysed');return false}return true}
-const usc=()=>S.unit==='mm'?1000:1;
-function planeSTL(){if(!needPlane())return null;const P=S.plane,n=Math.max(4,Math.round(parseFloat($('e_nst').value)||30)),sol=[['wing',surfSolid(P.pl.w,S.wingAf,stationsFor(P.pl.w,n,S.half),true,true).tris]];
+function stlText(solids,scale){const L=[],fe=v=>(Math.abs(v)<1e-12?0:v*scale).toExponential(6);solids.forEach(([name,tris])=>{L.push('solid '+name);tris.forEach(t=>{const q=t.map(p=>p.map(fe).join(' '));if(q[0]===q[1]||q[1]===q[2]||q[2]===q[0])return;const u=t[1].map((v,i)=>v-t[0][i]),w=t[2].map((v,i)=>v-t[0][i]);let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n)||1;n=n.map(v=>v/l);
+ L.push(' facet normal '+n.map(v=>v.toExponential(4)).join(' '),'  outer loop',...q.map(p=>'   vertex '+p),'  endloop',' endfacet')});L.push('endsolid '+name)});return L.join('\n')+'\n'}
+// geometry exports read the controls directly, so they never lag behind a slider
+function geoNow(){try{return readPlane()}catch(e){toast(e.message);return null}}
+const usc=()=>S.unit==='mm'?1000:1,expTag=()=>(S.half?'half':'full')+'_'+S.unit;
+// outer size of the exported solids: sections are joined by straight lines, so the section points bound them
+function expSize(){const p=readPlane(),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];[[p.w,S.wingAf],...(p.t&&S.etail&&S.tailAf?[[p.t,S.tailAf]]:[])].forEach(([sf,af])=>chainOf(sf).secs.forEach(s=>[...af.U,...af.L].forEach(q=>(S.half?[1]:[1,-1]).forEach(m=>secPt(s,q[0],q[1],m).forEach((v,i)=>{lo[i]=Math.min(lo[i],v);hi[i]=Math.max(hi[i],v)})))));return hi.map((v,i)=>(v-lo[i])*usc())}
+function refreshExp(){$('sheet').textContent=sheetText();const cad=S.unit==='mm'&&!S.half,cfd=S.unit==='m'&&S.half;$('segFor').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==='cad'?cad:cfd));
+ $('forNote').textContent=cad?'Full aircraft in millimetres, as CAD and 3D printing expect.':cfd?'Half model in metres, as CFD programs expect.':'Custom mix of model and units.';
+ try{const d=expSize(),f=v=>S.unit==='mm'?v.toFixed(1):v.toFixed(4);$('exSize').innerHTML='<b>plane_'+expTag()+'.stl</b><br>'+f(d[0])+' long × '+f(d[1])+' wide × '+f(d[2])+' high, in <b>'+(S.unit==='mm'?'millimetres':'metres')+'</b><br><span class="note">'+(S.half?'Right half only. ':'')+'An STL file does not store its unit. If your program asks, choose '+(S.unit==='mm'?'millimetres':'metres')+'.</span>'}catch(e){$('exSize').textContent=e.message}}
+function planeSTL(){const pl=geoNow();if(!pl)return null;const P={pl},n=Math.max(4,Math.round(parseFloat($('e_nst').value)||30)),sol=[['wing',surfSolid(P.pl.w,S.wingAf,stationsFor(P.pl.w,n,S.half),true,true).tris]];
  if(P.pl.t&&S.etail)sol.push(['tail',surfSolid(P.pl.t,S.tailAf,stationsFor(P.pl.t,Math.max(4,Math.round(n/2)),S.half),true,true).tris]);return stlText(sol,usc())}
-function af2dSTL(){const c=S.plane?S.plane.pl.w.cr:0.25,w=0.1*c,sf={x:0,z:0,b:2*w,cr:c,ct:c,sw:0,dh:0,inc:0,tw:0};return stlText([['airfoil',surfSolid(sf,S.wingAf,[{i:0,u:0,m:1},{i:0,u:1,m:1}],true,true).tris]],usc())}
-function secPts(which){if(!needPlane())return null;const ch=chainOf(S.plane.pl.w),af=S.wingAf,s=ch.secs[which==='tip'?ch.secs.length-1:0],M=af.U.length,loop=[];for(let k=M-1;k>=0;k--)loop.push(af.U[k]);for(let k=1;k<M;k++)loop.push(af.L[k]);
- return loop.map(p=>secPt(s,p[0],p[1],1).map(v=>(v*usc()).toFixed(5)).join('\t')).join('\n')+'\n'}
-function avlText(){if(!needPlane())return null;const P=S.plane,p=P.pl,w=p.w;const foil=(a,f)=>a.src==='naca'?'NACA\n'+a.name.replace('NACA ',''):'AFILE\n'+f;
- const sec=(sf,y,a,f)=>{const s=secOf(sf,y);return['SECTION','#Xle Yle Zle Chord Ainc',[s.xle,y,s.zle,s.c,s.tw/D2R].map(v=>v.toFixed(4)).join('  '),foil(a,f)].join('\n')};
- const L=['NOTUS Airfoil Lab plane','#Mach','0.0','#IYsym IZsym Zsym','0 0 0.0','#Sref Cref Bref',[p.Sw,p.mac,w.b].map(v=>v.toFixed(4)).join('  '),'#Xref Yref Zref',p.cg.toFixed(4)+'  0.0  0.0','#CDp',p.cd0.toFixed(4),'#'+'='.repeat(40),'SURFACE','Wing','#Nchord Cspace Nspan Sspace','8  1.0  20  -2.0','YDUPLICATE','0.0','ANGLE','0.0',...chainOf(w).secs.map(s=>['SECTION','#Xle Yle Zle Chord Ainc',[s.le[0],s.le[1],s.le[2],s.c,s.tw/D2R].map(v=>v.toFixed(4)).join('  '),foil(S.wingAf,'wing_airfoil.dat')].join('\n'))];
+function af2dSTL(){const pl=geoNow();if(!pl)return null;const c=pl.w.cr,w=0.1*c,sf={x:0,z:0,b:2*w,cr:c,ct:c,sw:0,dh:0,inc:0,tw:0};return stlText([['airfoil',surfSolid(sf,S.wingAf,[{i:0,u:0,m:1},{i:0,u:1,m:1}],true,true).tris]],usc())}
+// one closed-loop section: trailing edge, over the top, around the nose, back along the bottom
+function secLoop(s,af){const M=af.U.length,l=[];for(let k=M-1;k>=0;k--)l.push(af.U[k]);for(let k=1;k<M;k++)l.push(af.L[k]);return l.map(p=>secPt(s,p[0],p[1],1))}
+const ptsTxt=(P,k,d,sep)=>P.map(p=>p.map(v=>(v*k).toFixed(d)).join(sep)).join('\n')+'\n';
+function secPts(surf,which,fusion){const p=geoNow();if(!p)return null;const sf=surf==='tail'?p.t:p.w,af=surf==='tail'?S.tailAf:S.wingAf;if(!sf||!af){toast('This aircraft has no tail');return null}
+ const P=secLoop(chainOf(sf).secs[which==='tip'?1:0],af);return fusion?ptsTxt(P,100,6,','):ptsTxt(P,usc(),S.unit==='mm'?5:8,'\t')}
+function allSecs(){const p=geoNow();if(!p)return null;const c=chainOf(p.w).secs;return c.map((s,i)=>'# Wing section '+(i+1)+' of '+c.length+(i===0?' (root)':i===1?' (wing tip)':' (wingtip device)')+', '+S.unit+'\n'+ptsTxt(secLoop(s,S.wingAf),usc(),S.unit==='mm'?5:8,'\t')).join('\n')}
+function avlText(){const p=geoNow();if(!p)return null;const w=p.w;const foil=(a,f)=>/^NACA \d{4}$/.test(a.name)&&a.src==='naca'?'NACA\n'+a.name.replace('NACA ',''):'AFILE\n'+f;
+ const sec=(sf,y,a,f)=>{const s=secOf(sf,y);return['SECTION','#Xle Yle Zle Chord Ainc',[s.xle,y,s.zle,s.c,s.tw/D2R].map(v=>v.toFixed(6)).join('  '),foil(a,f)].join('\n')};
+ const L=['NOTUS Airfoil Lab plane','# Units: metres and degrees','#Mach','0.0','#IYsym IZsym Zsym','0 0 0.0','#Sref Cref Bref',[p.Sw,p.mac,w.b].map(v=>v.toFixed(6)).join('  '),'#Xref Yref Zref',p.cg.toFixed(4)+'  0.0  0.0','#CDp',p.cd0.toFixed(4),'#'+'='.repeat(40),'SURFACE','Wing','#Nchord Cspace Nspan Sspace','8  1.0  20  -2.0','YDUPLICATE','0.0','ANGLE','0.0',...chainOf(w).secs.map(s=>['SECTION','#Xle Yle Zle Chord Ainc',[s.le[0],s.le[1],s.le[2],s.c,s.tw/D2R].map(v=>v.toFixed(6)).join('  '),foil(S.wingAf,'wing_airfoil.dat')].join('\n'))];
  if(p.t)L.push('#'+'='.repeat(40),'SURFACE','Horizontal tail','#Nchord Cspace Nspan Sspace','6  1.0  10  -2.0','YDUPLICATE','0.0','ANGLE','0.0',sec(p.t,0,S.tailAf,'tail_airfoil.dat'),sec(p.t,p.t.b/2,S.tailAf,'tail_airfoil.dat'));return L.join('\n')+'\n'}
 function polarTxt(){const P=S.polar,o=S.popts;if(!P)return null;const p=(v,w,d)=>v.toFixed(d).padStart(w);
  return['Polar from NOTUS Airfoil Lab (XFOIL-format table; XFOIL-style panel + integral boundary-layer solver, not XFOIL itself)','',' Calculated polar for: '+S.aAf.name,'',' 1 1 Reynolds number fixed          Mach number fixed','',' xtrf =   '+o.xu.toFixed(3)+' (top)        '+o.xl.toFixed(3)+' (bottom)',' Mach = '+o.M.toFixed(3).padStart(7)+'     Re = '+(o.Re/1e6).toFixed(3).padStart(9)+' e 6     Ncrit = '+o.nc.toFixed(3).padStart(7),'','  alpha    CL        CD       CDp       CM     Top_Xtr  Bot_Xtr','  ------ -------- --------- --------- -------- -------- --------',
   ...P.map(r=>' '+p(r.a,7,3)+' '+p(r.cl,8,4)+' '+p(r.cd,9,5)+' '+p(Math.max(r.cd-r.cdf,0),9,5)+' '+p(r.cm,8,4)+' '+p(r.xtrU,8,4)+' '+p(r.xtrL,8,4))].join('\n')+'\n'}
-function sheetText(){if(!S.plane)return 'The plane is still being analysed.';const P=S.plane,p=P.pl,at=P.at,a=parseFloat($('e_a').value)||0,ar=a*D2R,V=p.V,I=(parseFloat($('e_I').value)||0.5)/100,half=S.half;
+function sheetText(){if(!S.plane||S.stale)return 'The plane is still being analysed.';const P=S.plane,p=P.pl,at=P.at,a=parseFloat($('e_a').value)||0,ar=a*D2R,V=p.V,I=(parseFloat($('e_I').value)||0.5)/100,half=S.half;
  const r=vlmSolve(P.sys,a,p.Sw,p.mac,p.cg);let cdv=0;P.surfs.forEach((s,si)=>s.strips.forEach((st,k)=>{cdv+=stripCd(s,2*r.sg[si][k]/st.c,P.Rew(st.c)).cd*st.c*st.ds}));cdv/=p.Sw;
  const Re=at.rho*V*p.mac/at.mu,M=V/at.a,cf=0.026/Re**(1/7),ut=Math.sqrt(0.5*cf*V*V),k=1.5*(V*I)**2,om=k/(at.nu*10),Lb=Math.max(p.w.b,p.t?p.t.x+p.t.cr:p.w.cr),g=v=>v.toPrecision(5),e=v=>v.toExponential(3),ref=half?p.Sw/2:p.Sw;
  return[`CFD SETUP SHEET (NOTUS Airfoil Lab)`,`Wing airfoil: ${S.wingAf.name}${p.t?'   Tail airfoil: '+S.tailAf.name:''}`,'',
-`GEOMETRY (STL in ${S.unit}; x downstream, y span to the right, z up; origin = wing root LE)`,`  Model            : ${half?'half model, symmetry plane at y = 0':'full span'}`,`  Span ${g(p.w.b)} m · wing area ${g(p.Sw)} m² · AR ${p.AR.toFixed(2)} · MAC ${g(p.mac)} m (LE at x = ${g(p.xmac)} m)`,'',
+`GEOMETRY (plane_${expTag()}.stl; x downstream, y span to the right, z up; origin = wing root LE)`,...(S.unit==='mm'?['  WARNING: this STL is in millimetres, and every number below is in metres.','  For CFD, choose "Export for: CFD", or scale the STL by 0.001 when you import it.']:[]),...(p.t&&!S.etail?['  NOTE: the tail is left out of the STL, but the expected values below include it.']:[]),`  Model            : ${half?'half model, symmetry plane at y = 0':'full span'}`,`  Span ${g(p.w.b)} m · wing area ${g(p.Sw)} m² · AR ${p.AR.toFixed(2)} · MAC ${g(p.mac)} m (LE at x = ${g(p.xmac)} m)`,'',
 `FREESTREAM (ISA, altitude ${p.alt} m)`,`  Speed ${g(V)} m/s · Mach ${M.toFixed(3)} -> ${M<0.3?'incompressible solver is fine':'use a compressible solver'}`,`  Angle of attack  : ${a}° (turn the flow, keep the geometry fixed)`,`  Inlet velocity   : Ux = ${g(V*Math.cos(ar))}  Uy = 0  Uz = ${g(V*Math.sin(ar))} m/s`,
 `  rho ${g(at.rho)} kg/m³ · mu ${e(at.mu)} Pa·s · nu ${e(at.nu)} m²/s · T ${at.T.toFixed(2)} K`,`  Reynolds (MAC)   : ${Math.round(Re).toLocaleString('en-US')}`,'',
 `TURBULENCE (k-omega SST; intensity ${(I*100).toFixed(2)}%, eddy-viscosity ratio 10)`,`  k = ${e(k)} m²/s²   omega = ${e(om)} 1/s   nuTilda (SA) = ${e(3*at.nu)} m²/s`,`  Below Re ~ 1e6 much of the wing is laminar: fully turbulent RANS over-predicts drag.`,`  Use a transition model (gamma-ReTheta / Langtry-Menter) when you can.`,'',
@@ -1164,20 +1179,27 @@ function sheetText(){if(!S.plane)return 'The plane is still being analysed.';con
 `EXPECTED AT α = ${a}° (NOTUS Airfoil Lab: VLM + strip-theory viscous drag)`,`  CL = ${r.CL.toFixed(4)}   CDi = ${r.CDi.toFixed(5)}   CDv = ${cdv.toFixed(5)}   CD (no fuselage) = ${(r.CDi+cdv).toFixed(5)}   Cm(CG) = ${r.Cm.toFixed(4)}`,`  Lift = ${g(r.CL*0.5*at.rho*V*V*p.Sw)} N for the full aircraft${half?' (half model: expect half)':''}`,`  CL and Cm within ~5% means the models agree. Drag gaps of 10-30% are common: investigate, do not average.`,'',
 `OPENFOAM forceCoeffs`,`  forces { type forceCoeffs; libs (forces); patches (wing${p.t&&S.etail?' tail':''}); rho rhoInf; rhoInf ${g(at.rho)}; magUInf ${g(V)};`,`    lRef ${g(p.mac)}; Aref ${g(ref)}; CofR (${g(p.cg)} 0 0); liftDir (${g(-Math.sin(ar))} 0 ${g(Math.cos(ar))}); dragDir (${g(Math.cos(ar))} 0 ${g(Math.sin(ar))}); pitchAxis (0 1 0); }`].join('\n')+'\n'}
 const EXP=[
- ['Wing airfoil (.dat)','Selig format: XFOIL, XFLR5, AVL and CAD.',()=>afDat(S.wingAf),()=>'wing_airfoil.dat'],
- ['Tail airfoil (.dat)','The tail section, Selig format.',()=>S.tailAf?afDat(S.tailAf):null,()=>'tail_airfoil.dat'],
+ ['Wing airfoil (.dat)','Selig format for XFOIL, XFLR5 and AVL. Coordinates run from 0 to 1 (chord = 1), so scale them by your chord in CAD.',()=>afDat(S.wingAf),()=>'wing_airfoil.dat'],
+ ['Tail airfoil (.dat)','The tail section, Selig format, chord = 1.',()=>S.tailAf?afDat(S.tailAf):null,()=>'tail_airfoil.dat'],
  ['Airfoil polar (.txt)','XFOIL-format table of the polar on the Airfoil page.',()=>polarTxt()||(toast('Run a polar on the Airfoil page first'),null),()=>'polar.txt'],
- ['Plane geometry (.stl)','Watertight wing and tail solids with thickness, twist, sweep and dihedral, for SimScale or snappyHexMesh.',planeSTL,()=>'plane.stl'],
- ['2D airfoil slab (.stl)','The wing airfoil extruded by 10% of the root chord, for a quick 2D CFD check.',af2dSTL,()=>'airfoil_2d.stl'],
- ['Root section points (.txt)','Tab-separated XYZ for “curve through XYZ points” in SolidWorks, Fusion or Onshape. Loft to the tip to make a STEP file.',()=>secPts('root'),()=>'root_section.txt'],
- ['Tip section points (.txt)','The tip with twist, sweep and dihedral applied, in the same frame.',()=>secPts('tip'),()=>'tip_section.txt'],
- ['AVL input (.avl)','The same wing and tail for AVL stability and control analysis.',avlText,()=>'plane.avl'],
+ ['Plane geometry (.stl)','Closed wing and tail solids with thickness, twist, sweep and dihedral. The size and unit are shown in the export settings.',planeSTL,()=>'plane_'+expTag()+'.stl'],
+ ['2D airfoil slab (.stl)','The wing airfoil at root-chord size, extruded by 10% of the chord, for a quick 2D CFD check.',af2dSTL,()=>'airfoil_2d_'+S.unit+'.stl'],
+ ['Wing root points (.txt)','XYZ points for “Curve Through XYZ Points” in SolidWorks, in the unit chosen in the export settings. Set your part to the same unit first. Loft root to tip for a true CAD solid.',()=>secPts('wing','root'),()=>'wing_root_'+S.unit+'.txt'],
+ ['Wing tip points (.txt)','The wing tip with twist, sweep and dihedral applied, in the same frame as the root.',()=>secPts('wing','tip'),()=>'wing_tip_'+S.unit+'.txt'],
+ ['Tail root points (.txt)','The tail root, placed behind the wing in the same frame.',()=>secPts('tail','root'),()=>'tail_root_'+S.unit+'.txt'],
+ ['Tail tip points (.txt)','The tail tip, in the same frame.',()=>secPts('tail','tip'),()=>'tail_tip_'+S.unit+'.txt'],
+ ['Wing root for Fusion (.csv)','For Fusion’s ImportSplineCSV script. That script reads centimetres, so this file is always in cm.',()=>secPts('wing','root',true),()=>'fusion_wing_root_cm.csv'],
+ ['Wing tip for Fusion (.csv)','The wing tip for the same script, always in cm.',()=>secPts('wing','tip',true),()=>'fusion_wing_tip_cm.csv'],
+ ['All wing sections (.txt)','Every section from the root to the end of a winglet, sharklet or raked tip, one block each. Copy each block into its own file, then loft through them in order.',allSecs,()=>'wing_sections_'+S.unit+'.txt'],
+ ['AVL input (.avl)','The same wing and tail for AVL stability and control analysis, always in metres. Keep wing_airfoil.dat and tail_airfoil.dat in the same folder.',avlText,()=>'plane.avl'],
  ['CFD setup sheet (.txt)','Inlet vector, fluid properties, turbulence values, y+ cell height, domain, reference values and expected results.',sheetText,()=>'cfd_setup.txt']];
-function renderExport(){$('exList').innerHTML=EXP.map((x,i)=>`<div class="card"><h3 style="color:var(--ink)">${x[0]}</h3><p>${x[1]}</p><div class="btns"><button class="b lime" data-s="${i}">Download</button><button class="b" data-c="${i}">Copy</button></div></div>`).join('');$('sheet').textContent=sheetText()}
-$('exList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=EXP[+(b.dataset.s??b.dataset.c)],t=x[2]();if(!t)return;b.dataset.s!=null?save(x[3](),t):copy(t)});
-seg('segHalf',v=>{S.half=v==='1';$('sheet').textContent=sheetText()});seg('segET',v=>{S.etail=v==='1';$('sheet').textContent=sheetText()});seg('segU',v=>{S.unit=v;$('sheet').textContent=sheetText()});
-['e_a','e_I'].forEach(id=>$(id).addEventListener('input',()=>{$('sheet').textContent=sheetText()}));
-$('bTrim').addEventListener('click',()=>{if(S.plane&&S.plane.trim){$('e_a').value=S.plane.trim.a.toFixed(1);$('sheet').textContent=sheetText()}else toast('No trim point yet')});
+function renderExport(){$('exList').innerHTML=EXP.map((x,i)=>`<div class="card"><h3 style="color:var(--ink)">${x[0]}</h3><p>${x[1]}</p><div class="btns"><button class="b lime" data-s="${i}">Download</button><button class="b" data-c="${i}">Copy</button></div></div>`).join('');refreshExp()}
+$('exList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=EXP[+(b.dataset.s??b.dataset.c)];if(x[2]===sheetText&&(!S.plane||S.stale)){toast('The plane is still being analysed');return}const t=x[2]();if(!t)return;b.dataset.s!=null?save(x[3](),t):copy(t)});
+const segSet=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+seg('segFor',v=>{S.unit=v==='cad'?'mm':'m';S.half=v==='cfd';segSet('segU',S.unit);segSet('segHalf',S.half?'1':'0');refreshExp()});
+seg('segHalf',v=>{S.half=v==='1';refreshExp()});seg('segET',v=>{S.etail=v==='1';refreshExp()});seg('segU',v=>{S.unit=v;refreshExp()});
+['e_a','e_I'].forEach(id=>$(id).addEventListener('input',()=>{refreshExp()}));
+$('bTrim').addEventListener('click',()=>{if(S.plane&&S.plane.trim){$('e_a').value=S.plane.trim.a.toFixed(1);refreshExp()}else toast('No trim point yet')});
 
 /* ---------- VALIDATION ---------- */
 async function runValidation(){const out=[];const t0=performance.now();
@@ -1846,7 +1868,7 @@ const GUIDE=[
   {t:'Check stall speed and turns',d:'Stall speed should be well below cruise. Check the stall speed at the bank angles you will fly.',ok:'Cruise at least 1.3 × V_S, and no stall at 45° bank.',tab:'plane',f:['stall','turn'],live:'vs'},
   {t:'Size the power (and hover for tailsitters)',d:'Thrust = weight ÷ L/D in cruise. Tailsitters and VTOL: size for hover with momentum theory, which usually needs far more power.',ok:'At least 1.5–2 m/s climb. Hover power with 30–50% reserve.',tab:null,f:['pow','hover'],live:'perf'}]},
  {g:'GROUP 6 · Verify in CFD',why:'Use CFD to confirm the design, not to find it.',steps:[
-  {t:'Export the geometry and the setup sheet',d:'On the EXPORT page, set α to the trim angle (press Use trim α), then download plane.stl and cfd_setup.txt.',ok:'The STL imports into SimScale as a closed solid.',tab:'export',f:[],live:'trim'},
+  {t:'Export the geometry and the setup sheet',d:'On the EXPORT page, set α to the trim angle (press Use trim α), set Export for to CFD (half model, metres), then download the plane STL and cfd_setup.txt.',ok:'The STL imports into SimScale as a closed solid.',tab:'export',f:[],live:'trim'},
   {t:'Build the mesh and boundary conditions',d:'Use the first-cell height and turbulence values from the sheet, or recompute them here.',ok:'y⁺ ≈ 1 on the wing, and a domain of at least 5 lengths upstream and 10 downstream.',tab:'export',f:['yplus','turbin'],live:'re'},
   {t:'Compare CFD with NOTUS',d:'Compare CL, CD and Cm at the same α. Lift and moment should agree. Drag usually differs because fully turbulent RANS ignores laminar flow.',ok:'CL and Cm within about 5%. If drag is 10–30% higher in CFD, check for a transition model.',tab:'validation',f:[],live:'perf'}]}];
 let GSTATE={};try{GSTATE=JSON.parse(localStorage.getItem('notus-guide')||'{}')}catch(e){}
